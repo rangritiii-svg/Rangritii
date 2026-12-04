@@ -96,7 +96,7 @@ function fail(e: unknown): SimpleResult {
   return { ok: false, error: e instanceof Error ? e.message : "Something went wrong." };
 }
 
-/** Artist accepts or declines a request (only reachable once the token is verified). */
+/** Artist accepts or declines a new request (the customer pays the token after she accepts). */
 export async function artistRespondAction(
   bookingId: string,
   accept: boolean,
