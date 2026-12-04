@@ -1,0 +1,82 @@
+name: Android APK
+
+# Builds the Rangritii Android app (Capacitor shell around https://rangritii.vercel.app).
+# Run it from GitHub -> Actions -> "Android APK" -> Run workflow, then download the
+# APK from the run's "Artifacts" section. It also runs by itself when mobile/ changes.
+#
+# Optional Play Store signing: add these repository secrets (Settings -> Secrets -> Actions):
+#   RANGRITII_KEYSTORE_BASE64  (base64 of your release .keystore/.jks file)
+#   RANGRITII_KEYSTORE_PASSWORD, RANGRITII_KEY_ALIAS, RANGRITII_KEY_PASSWORD
+# Without them the release build is signed with the debug key (fine for sideloading).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "public/icons/**"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          pip install pillow
+          npm ci
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          python scripts/prepare_android.py
+          npx cap sync android
+
+      - name: Release keystore (optional)
+        env:
+          KEYSTORE_B64: ${{ secrets.RANGRITII_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "RANGRITII_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK + AAB
+        working-directory: mobile/android
+        env:
+          RANGRITII_KEYSTORE_PASSWORD: ${{ secrets.RANGRITII_KEYSTORE_PASSWORD }}
+          RANGRITII_KEY_ALIAS: ${{ secrets.RANGRITII_KEY_ALIAS }}
+          RANGRITII_KEY_PASSWORD: ${{ secrets.RANGRITII_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon \
+            -PversionCode=${{ github.run_number }} -PversionName=1.0.${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rangritii-APK-v1.0.${{ github.run_number }}
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/outputs/apk/release/*.apk
+            mobile/android/app/build/outputs/bundle/release/*.aab
