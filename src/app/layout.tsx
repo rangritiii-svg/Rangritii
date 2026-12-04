@@ -38,7 +38,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Inside the Android app (or an installed app), mark the page before it paints so the
+            app-only styles in globals.css apply without a flash of the website footer. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(/RangritiiApp/i.test(navigator.userAgent)||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("in-app")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <SavedArtistsProvider>{children}</SavedArtistsProvider>
         <InstallAppPrompt />
