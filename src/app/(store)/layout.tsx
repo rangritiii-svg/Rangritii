@@ -11,7 +11,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <div className="pb-safe flex min-h-screen flex-col">
       <Header styles={styles.map((s) => ({ name: s.name, slug: s.slug }))} />
       <main className="flex-1">{children}</main>
-      <Footer />
+      {/* The website footer is hidden inside the Android app (see .web-only in globals.css) */}
+      <div className="web-only">
+        <Footer />
+      </div>
       <WhatsAppFloat />
       <BottomNav />
     </div>
