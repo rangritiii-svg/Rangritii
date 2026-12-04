@@ -20,12 +20,12 @@ export default async function HomePage() {
       <section className="overflow-hidden bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-8 pt-7 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:py-16">
           <div>
-            <p lang="hi" className="font-display text-[64px] leading-[0.9] text-stain-600 sm:text-[88px]">
-              मेहंदी
-            </p>
-            <h1 className="mt-3 font-display text-[34px] leading-[1.1] text-ink-900 sm:text-5xl">
+            <h1 className="font-display text-[34px] leading-[1.1] text-ink-900 sm:text-5xl">
               Book a mehandi artist who comes to your home
             </h1>
+            <p className="mt-2 font-display text-[22px] leading-snug text-stain-600 sm:text-[26px]">
+              Empowering women with every booking
+            </p>
             <p className="mt-3 max-w-md text-[17px] leading-relaxed text-ink-700">
               See real work from verified artists in your city, pick a package, and know the full price before you pay.
             </p>
