@@ -7,6 +7,7 @@ import "@fontsource/hind/700.css";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { SavedArtistsProvider } from "@/components/SavedArtistsProvider";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
+import { UpdatePrompt } from "@/components/UpdatePrompt";
 import { SITE } from "@/lib/config";
 import "./globals.css";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SavedArtistsProvider>{children}</SavedArtistsProvider>
         <InstallAppPrompt />
         <ServiceWorkerRegistrar />
+        <UpdatePrompt />
       </body>
     </html>
   );
