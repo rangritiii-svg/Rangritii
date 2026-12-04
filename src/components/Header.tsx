@@ -191,6 +191,8 @@ export function Header({ styles }: { styles: NavStyle[] }) {
                   { href: "/about", label: "About us" },
                   { href: "/contact", label: "Contact us" },
                   { href: "/policies/cancellation-policy", label: "Cancellation & refunds" },
+                  { href: "/policies/privacy-policy", label: "Privacy policy" },
+                  { href: "/policies/terms-of-service", label: "Terms of service" },
                 ].map((l) => (
                   <Link key={l.href} href={l.href} className="block rounded-xl px-4 py-3 text-[16px] text-ink-700 hover:bg-cream-100">
                     {l.label}
