@@ -128,3 +128,19 @@ a, button, label, summary, select { touch-action: manipulation; -webkit-tap-high
 .animate-slide-up {
   animation: slide-up 0.35s ease-out both;
 }
+
+/* ── Inside the Android app (html.in-app, set in app/layout.tsx): feel like an app, not a website ── */
+.in-app body {
+  overscroll-behavior-y: none; /* no stretch / glow past the top or bottom of a page */
+  -webkit-user-select: none;
+  user-select: none; /* long-press does not select page text */
+  -webkit-touch-callout: none; /* no link / image preview pop-ups on long-press */
+}
+.in-app input,
+.in-app textarea,
+.in-app [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.in-app img { -webkit-user-drag: none; }
+.in-app .web-only { display: none !important; }
