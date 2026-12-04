@@ -108,7 +108,7 @@ export default async function HomePage() {
             <h2 className="font-display text-[26px] text-ink-900 sm:text-3xl">How booking works</h2>
             <p className="mt-2 max-w-sm text-[16px] text-ink-700">
               {settings.tokenAmount > 0
-                ? `A small token keeps your date. You pay the rest only after the mehandi is done, and the token is refunded in full if the artist can't come.`
+                ? `The artist accepts first, then a small token confirms your date. You pay the rest only after the mehandi is done.`
                 : "Send a request, the artist confirms, and you pay after the mehandi."}
             </p>
           </div>
@@ -123,7 +123,7 @@ export default async function HomePage() {
             Are you a mehandi artist? Get bookings from your city.
           </h2>
           <p className="mt-3 max-w-md text-[16px] text-rani-100">
-            Listing is free. Customers pay a token before their request reaches you, so every request is serious.
+            Listing is free. Customers pay a token as soon as you accept, so every confirmed booking is serious.
             Rangritii keeps a {settings.commissionPercent}% commission only on completed bookings.
           </p>
           <Link

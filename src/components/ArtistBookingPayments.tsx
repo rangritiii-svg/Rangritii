@@ -82,7 +82,7 @@ export function ArtistBookingPayments({
             <Clock className="h-4 w-4" /> New request — {timeLeft(b.sentToArtistAt, responseHours)}
           </p>
           <p className="mt-1 text-sm text-marigold-900/80">
-            The customer has paid the token. Accept to unlock each other&apos;s contact details.
+            If you accept, the customer pays the token to confirm. Contact details unlock once it&apos;s received.
           </p>
           {!declining ? (
             <div className="mt-3 flex gap-2">
@@ -117,14 +117,21 @@ export function ArtistBookingPayments({
                   Back
                 </button>
               </div>
-              <p className="text-sm text-ink-500">The customer&apos;s token is refunded by Rangritii.</p>
+              <p className="text-sm text-ink-500">The customer sees your answer on their booking page.</p>
             </div>
           )}
         </div>
       )}
 
+      {b.status === "awaiting_token" && (
+        <p className="flex items-start gap-2 rounded-2xl bg-cream-100 p-4 text-sm text-ink-700">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+          You accepted. Waiting for the customer&apos;s token — contact details unlock once Rangritii receives it.
+        </p>
+      )}
+
       {/* revise total */}
-      {(b.status === "pending" || open) && b.paymentStatus === "unpaid" && (
+      {(b.status === "pending" || b.status === "awaiting_token" || open) && b.paymentStatus === "unpaid" && (
         <div>
           {!editAmount ? (
             <button onClick={() => setEditAmount(true)} className="text-sm font-medium text-rani-700 underline">

@@ -76,7 +76,7 @@ export function PaymentAdminPanel({
               disabled={pending}
               className="inline-flex items-center gap-1 rounded-full bg-green-600 px-4 py-2 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50"
             >
-              <BadgeCheck className="h-3.5 w-3.5" /> Token received — send to artist
+              <BadgeCheck className="h-3.5 w-3.5" /> Token received — confirm booking
             </button>
             <button
               onClick={() => run(() => rejectTokenAction(booking.id))}

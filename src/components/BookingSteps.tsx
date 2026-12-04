@@ -17,15 +17,18 @@ export function BookingSteps({
       body: "You see the full price before you pay anything.",
     },
     {
-      title: tokenAmount > 0 ? `Pay a ${formatINR(tokenAmount)} token` : "Send the request",
+      title: `${who} accepts within ${responseHours} hours`,
       body:
         tokenAmount > 0
-          ? "Scan Rangritii's UPI QR and enter the UTR. It is adjusted in your total."
-          : "Your request goes straight to the artist.",
+          ? "Your request goes to her straight away. Nothing to pay until she says yes."
+          : "Your request goes to her straight away.",
     },
     {
-      title: `${who} confirms within ${responseHours} hours`,
-      body: "Her phone and WhatsApp unlock. If she can't make it, your token is refunded in full.",
+      title: tokenAmount > 0 ? `Pay a ${formatINR(tokenAmount)} token` : "Your booking is confirmed",
+      body:
+        tokenAmount > 0
+          ? "Scan Rangritii's UPI QR and enter the UTR. Her phone and WhatsApp unlock, and the token is adjusted in your total."
+          : "Her phone and WhatsApp unlock.",
     },
     {
       title: "Pay the balance after the mehandi",

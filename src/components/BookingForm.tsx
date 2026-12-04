@@ -116,12 +116,10 @@ export function BookingForm({
       } catch {
         /* storage blocked — the pay page will just ask for the phone */
       }
-      if (result.token > 0) {
-        router.push(`/pay?number=${encodeURIComponent(result.bookingNumber)}`);
-      } else {
-        const sp = new URLSearchParams({ number: result.bookingNumber, artist: result.artistName });
-        router.push(`/booking-confirmed?${sp.toString()}`);
-      }
+      // The request goes to the artist now; the token is paid only after she accepts.
+      const sp = new URLSearchParams({ number: result.bookingNumber, artist: result.artistName });
+      if (result.token > 0) sp.set("token", String(result.token));
+      router.push(`/booking-confirmed?${sp.toString()}`);
     });
   }
 
@@ -278,7 +276,7 @@ export function BookingForm({
                 </div>
               )}
               {token > 0 && (
-                <div className="flex justify-between text-stain-700"><dt className="font-semibold">Pay now (token)</dt><dd className="font-semibold">{formatINR(token)}</dd></div>
+                <div className="flex justify-between text-stain-700"><dt className="font-semibold">Token (after she accepts)</dt><dd className="font-semibold">{formatINR(token)}</dd></div>
               )}
               {total > 0 && (
                 <div className="flex justify-between text-ink-500"><dt>Pay after the mehandi</dt><dd>{formatINR(balance)}</dd></div>
@@ -287,9 +285,7 @@ export function BookingForm({
           </div>
           <p className="mt-3 text-sm text-ink-500">
             {token > 0
-              ? `Your request reaches ${artistName.split(" ")[0]} once the token is received. If she can't take it, the token is refunded in full.${
-                  hasPackages ? "" : " The token is adjusted in the price she confirms."
-                }`
+              ? `Nothing to pay now. ${artistName.split(" ")[0]} gets your request straight away; once she accepts, you pay the ${formatINR(token)} token to confirm the booking. It is adjusted in your ${hasPackages ? "total" : "price"}.`
               : `${artistName.split(" ")[0]} will confirm the price with you.`}
           </p>
         </section>
@@ -320,7 +316,7 @@ export function BookingForm({
             disabled={pending}
             className="shrink-0 rounded-full bg-rani-700 px-6 py-3.5 text-[16px] font-semibold text-white active:bg-rani-800 disabled:opacity-60"
           >
-            {step < 3 ? "Continue" : pending ? "Booking…" : token > 0 ? `Book & pay ${formatINR(token)}` : "Send request"}
+            {step < 3 ? "Continue" : pending ? "Sending…" : "Send request"}
           </button>
         </div>
       </div>

@@ -109,7 +109,7 @@ function BookingList({
   settings?: PlatformSettings;
   artistContacts?: Map<string, string>;
 }) {
-  if (forArtist) bookings = bookings.filter((b) => b.status !== "awaiting_token");
+  if (forArtist) bookings = bookings.filter((b) => b.sentToArtistAt);
   if (bookings.length === 0) {
     return (
       <div className="mt-4 rounded-3xl border border-dashed border-cream-300 bg-white py-12 text-center">
@@ -172,7 +172,7 @@ function BookingList({
               </>
             ) : forArtist ? (
               <p className="flex items-start gap-2 text-sm text-ink-500">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0" /> {b.city} — the customer&apos;s phone and address unlock when you accept.
+                <Lock className="mt-0.5 h-4 w-4 shrink-0" /> {b.city} — the customer&apos;s phone and address unlock once you accept and the token is paid.
               </p>
             ) : (
               <ArtistContact b={b} whatsapp={artistContacts?.get(b.artistId) ?? ""} />

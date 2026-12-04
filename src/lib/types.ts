@@ -86,10 +86,10 @@ export const EVENT_TYPES = [
   "Other",
 ] as const;
 
-/** Booking lifecycle:
- *  awaiting_token → (token verified) → pending → confirmed → completed
- *  The artist only ever sees a booking once it reaches `pending`.
- *  pending → declined (artist said no, or didn't answer in time) → token refunded
+/** Booking lifecycle — the artist accepts first, then the customer pays the token:
+ *  pending (sent to the artist) → awaiting_token (she accepted) → (token verified) → confirmed → completed
+ *  pending → declined (artist said no, or didn't answer in time) — nothing was paid yet
+ *  awaiting_token → cancelled (token not paid in time)
  *  any open state → cancelled */
 export const BOOKING_STATUSES = [
   "awaiting_token",
@@ -103,7 +103,7 @@ export const BOOKING_STATUSES = [
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
-  awaiting_token: "Awaiting token",
+  awaiting_token: "Accepted — awaiting token",
   pending: "Waiting for artist",
   confirmed: "Confirmed",
   completed: "Completed",
