@@ -262,8 +262,7 @@ function PayInner() {
         <section className="space-y-3">
           <h2 className="text-[20px] font-semibold text-ink-900">Pay the {formatINR(info.tokenAmount)} token</h2>
           <p className="text-[15px] text-ink-500">
-            Your request goes to {info.artistName.split(" ")[0]} as soon as we receive it. It&apos;s adjusted in your total,
-            and refunded in full if she can&apos;t take the booking.
+            Pay the token to confirm your booking with {info.artistName.split(" ")[0]}. It&apos;s adjusted in your total.
           </p>
           <UpiPay
             info={info}
@@ -279,14 +278,14 @@ function PayInner() {
       )}
       {awaitingToken && info.tokenStatus === "claimed" && (
         <Notice tone="wait" icon={Clock} title="We're checking your token payment">
-          This usually takes a few hours. Then your request goes to {info.artistName.split(" ")[0]} and you&apos;ll see her answer here.
+          This usually takes a few hours. Then your booking with {info.artistName.split(" ")[0]} is confirmed and her contact details appear here.
           Please don&apos;t pay again.
         </Notice>
       )}
 
       {info.status === "pending" && (
-        <Notice tone="wait" icon={Clock} title={`Token received — waiting for ${info.artistName.split(" ")[0]}`}>
-          She&apos;ll accept or decline soon. If she can&apos;t make it, your token is refunded in full.
+        <Notice tone="wait" icon={Clock} title={`Request sent — waiting for ${info.artistName.split(" ")[0]}`}>
+          She&apos;ll accept or decline soon. You pay the token only after she accepts.
         </Notice>
       )}
 
