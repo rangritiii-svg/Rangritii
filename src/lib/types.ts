@@ -82,6 +82,7 @@ export const EVENT_TYPES = [
   "Teej / Festival",
   "Party / Guest",
   "Baby Shower / Godh Bharai",
+  "Full Day Package",
   "Other",
 ] as const;
 
