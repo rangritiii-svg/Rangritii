@@ -149,8 +149,10 @@ const phone10 = (p: string) => p.replace(/\D/g, "").slice(-10);
 
 /* ── Auto-expiry: requests the artist never answered ─────────────────── */
 
-/** Requests still `pending` after the response window are declined and the token
- *  is marked for refund. Idempotent — called before bookings are read. */
+/** Requests still `pending` after the response window are declined (nothing was paid
+ *  yet; older token-first bookings get their token marked for refund). Accepted
+ *  bookings whose token isn't paid within the same window are cancelled.
+ *  Idempotent — called before bookings are read. */
 export async function expireStaleBookings(): Promise<void> {
   if (!isSupabaseConfigured()) {
     const store = demoStore();
@@ -162,6 +164,15 @@ export async function expireStaleBookings(): Promise<void> {
         b.declineReason = `The artist did not respond within ${hours} hours`;
         b.respondedAt = new Date().toISOString();
         if (b.tokenStatus === "verified" && b.tokenAmount > 0) b.tokenStatus = "refund_due";
+      }
+      if (
+        b.status === "awaiting_token" &&
+        b.tokenStatus === "unpaid" &&
+        b.respondedAt &&
+        new Date(b.respondedAt).getTime() < cutoff
+      ) {
+        b.status = "cancelled";
+        b.declineReason = `The token was not paid within ${hours} hours of the artist accepting`;
       }
     }
     return;
@@ -204,14 +215,14 @@ export async function createBooking(
       artistName: artist.name,
       ...details,
       items,
-      status: token > 0 ? "awaiting_token" : "pending",
+      status: "pending", // goes to the artist straight away; the token is paid after she accepts
       amount: total || null,
       commissionAmount: total ? Math.round((total * store.settings.commissionPercent) / 100) : null,
       tokenAmount: token,
       tokenStatus: token > 0 ? "unpaid" : "verified",
       tokenUtr: "",
       refundUtr: "",
-      sentToArtistAt: token > 0 ? null : new Date().toISOString(),
+      sentToArtistAt: new Date().toISOString(),
       respondedAt: null,
       declineReason: "",
       paymentMethod: null,
@@ -279,8 +290,8 @@ export async function getBookingsForUser(userId: string): Promise<Booking[]> {
   return selectBookings({ col: "user_id", val: userId });
 }
 
-/** Requests an artist can see: only ones actually sent to her (token verified),
- *  with the customer's phone/email/address hidden until she accepts. */
+/** Requests an artist can see: every request sent to her (from the moment it is
+ *  placed), with the customer's phone/email/address hidden until she accepts. */
 export async function getBookingsForArtist(artistId: string): Promise<Booking[]> {
   await expireStaleBookings();
   if (!isSupabaseConfigured()) {
@@ -352,11 +363,28 @@ async function adminPatch(id: string, patch: Record<string, unknown>, guard: (b:
   if (error) throw new Error(error.message);
 }
 
-/** Admin confirms the token landed → the request is now sent to the artist. */
+/** Admin confirms the token landed → the booking is confirmed (the artist has
+ *  already accepted it). Bookings made before "artist accepts first" were never
+ *  shown to the artist: those are sent to her now as a new request instead. */
 export async function verifyToken(id: string): Promise<void> {
+  const current = await getBookingById(id);
+  if (!current) throw new Error("Booking not found.");
+  const patch: Record<string, unknown> = { tokenStatus: "verified" };
+  if (current.sentToArtistAt === null) {
+    patch.status = "pending";
+    patch.sentToArtistAt = new Date().toISOString();
+  } else {
+    patch.status = "confirmed";
+    // Token already covers the whole total → nothing left to pay; start settlement.
+    if (current.amount !== null && current.amount <= current.tokenAmount) {
+      patch.paymentStatus = "verified";
+      patch.settlementStatus =
+        netToArtist({ ...current, tokenStatus: "verified", paymentStatus: "verified" }) === 0 ? "settled" : "pending";
+    }
+  }
   await adminPatch(
     id,
-    { tokenStatus: "verified", status: "pending", sentToArtistAt: new Date().toISOString() },
+    patch,
     (b) =>
       b.status !== "awaiting_token"
         ? "This booking is not waiting for a token."
@@ -459,7 +487,9 @@ export async function artistRespond(id: string, accept: boolean, reason: string)
     const b = demoBooking(id);
     if (b.status !== "pending") throw new Error("This request has already been answered or has expired.");
     b.respondedAt = new Date().toISOString();
-    if (accept) {
+    if (accept && b.tokenAmount > 0 && b.tokenStatus !== "verified") {
+      b.status = "awaiting_token"; // she said yes — now the customer pays the token
+    } else if (accept) {
       b.status = "confirmed";
       if (b.amount !== null && b.tokenStatus === "verified" && b.amount <= b.tokenAmount) {
         b.paymentStatus = "verified"; // the token covered everything
@@ -485,7 +515,7 @@ export async function artistSetAmount(id: string, amount: number, commissionPerc
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid amount.");
   if (!isSupabaseConfigured()) {
     const b = demoBooking(id);
-    if (!["pending", "confirmed", "completed"].includes(b.status)) throw new Error("The amount can only be changed on an open booking.");
+    if (!["pending", "awaiting_token", "confirmed", "completed"].includes(b.status)) throw new Error("The amount can only be changed on an open booking.");
     if (b.paymentStatus !== "unpaid") throw new Error("The total is locked once the customer has paid the balance.");
     if (amount < b.tokenAmount) throw new Error("The total cannot be less than the token already paid.");
     b.amount = amount;
