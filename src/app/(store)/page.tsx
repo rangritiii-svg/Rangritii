@@ -41,6 +41,12 @@ export default async function HomePage() {
                 Find artists
               </button>
             </form>
+            <Link
+              href="/join"
+              className="mt-3 inline-flex rounded-full border-2 border-rani-700 px-6 py-2.5 text-[15px] font-semibold text-rani-700 active:bg-rani-50"
+            >
+              Join as an artist
+            </Link>
           </div>
 
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
