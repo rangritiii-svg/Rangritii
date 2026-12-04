@@ -13,16 +13,17 @@ const POLICIES: Record<string, Policy> = {
       {
         heading: "Customer cancellation",
         body: [
-          "To send a request you pay a small token to Rangritii. It is adjusted in your total — you pay only the balance after the mehandi.",
-          "If the artist declines, or doesn't answer within the response time shown at booking, your token is refunded in full to the account you paid from.",
-          "Want to cancel after the artist has accepted? Message us at least 48 hours before the event and we'll refund the token. Closer to the date, the token goes to the artist for the slot she kept free.",
+          "Sending a booking request is free. The artist accepts or declines first — you pay nothing until she says yes.",
+          "If the artist declines, or doesn't answer within the response time shown at booking, the request simply closes. Nothing was paid, so there is nothing to refund.",
+          "Once she accepts, you pay a small token to Rangritii to confirm the booking. It is adjusted in your total — you pay only the balance after the mehandi. Changed your mind before paying? Just don't pay the token: the booking is cancelled automatically after the response time, at no charge.",
+          "Want to cancel after paying the token? Message us at least 48 hours before the event and we'll refund the token. Closer to the date, the token goes to the artist for the slot she kept free.",
           "Refunds are sent by UPI within 3 working days.",
         ],
       },
       {
         heading: "Artist cancellation",
         body: [
-          "If an artist cancels after accepting, your token is refunded in full and we'll help you find another available artist.",
+          "If an artist cancels after you have paid the token, it is refunded in full and we'll help you find another available artist.",
           "Artists who cancel repeatedly may have their profiles suspended.",
         ],
       },
