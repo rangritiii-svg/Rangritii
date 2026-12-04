@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Heart, Menu, Search, User, X } from "lucide-react";
 import { useSavedArtists } from "./SavedArtistsProvider";
 
@@ -162,7 +163,9 @@ export function Header({ styles }: { styles: NavStyle[] }) {
         </div>
       )}
 
-      {menuOpen && (
+      {/* Portal: the header's backdrop-blur makes "fixed" children size to the header,
+          which cut the menu down to one row. Rendering into <body> lets it fill the screen. */}
+      {menuOpen && createPortal(
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="absolute inset-0 bg-ink-900/40" onClick={() => setMenuOpen(false)} aria-label="Close menu" />
           <div className="absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-white pb-[var(--sab)] pt-[var(--sat)] shadow-2xl">
@@ -196,7 +199,8 @@ export function Header({ styles }: { styles: NavStyle[] }) {
               </div>
             </nav>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );
