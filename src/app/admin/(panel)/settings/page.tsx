@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
         <SlidersHorizontal className="h-7 w-7 text-rani-700" /> Platform Settings
       </h1>
       <p className="mt-2 text-sm text-ink-500">
-        Manage and update your store&apos;s contact details (WhatsApp, call hours, email) and payment settings (UPI ID, QR code, commission rate) from here.
+        Manage and update your store&apos;s contact details (WhatsApp, call hours, email) and payment settings (UPI ID, QR code, booking token) from here.
       </p>
       <div className="mt-6">
         <SettingsForm settings={settings} />

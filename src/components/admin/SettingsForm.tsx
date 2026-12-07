@@ -96,10 +96,10 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
         </div>
       </div>
 
-      {/* ── Section 2: Payment & Commission ── */}
+      {/* ── Section 2: Payment ── */}
       <div className="space-y-5 border-t border-cream-200 pt-6">
         <h2 className="border-b border-cream-200 pb-3 text-lg font-bold text-ink-900">
-          Payment & Commission Settings
+          Payment Settings
         </h2>
 
         <div>
@@ -112,7 +112,7 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
             placeholder="rangritii@okhdfcbank"
           />
           <p className="mt-1.5 text-xs text-ink-500">
-            This UPI ID is shown to customers on the payment page and to artists for paying commission.
+            This UPI ID is shown to customers on the payment page for the booking token.
           </p>
         </div>
 
@@ -137,8 +137,8 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
               className={field}
             />
             <p className="mt-1.5 text-xs text-ink-500">
-              Fixed advance the customer pays on your UPI before the request reaches the artist.
-              Adjusted in the total; refunded if the artist declines. 0 = no token.
+              Paid by the customer on your UPI after the artist accepts. This is Rangritii&apos;s only
+              earning (no commission); it is adjusted in the customer&apos;s total. 0 = no token.
             </p>
           </div>
           <div>
@@ -154,28 +154,11 @@ export function SettingsForm({ settings }: { settings: PlatformSettings }) {
               className={field}
             />
             <p className="mt-1.5 text-xs text-ink-500">
-              After this the request is auto-declined and the token marked for refund.
+              Unanswered requests are declined after this, and accepted bookings whose token isn&apos;t paid are cancelled.
             </p>
           </div>
         </div>
 
-        <div>
-          <label className={label} htmlFor="set-comm">Commission (%)</label>
-          <input
-            id="set-comm"
-            name="commissionPercent"
-            type="number"
-            min="0"
-            max="50"
-            step="0.5"
-            required
-            defaultValue={settings.commissionPercent}
-            className={field}
-          />
-          <p className="mt-1.5 text-xs text-ink-500">
-            This percentage is charged as commission on each booking&apos;s final amount.
-          </p>
-        </div>
       </div>
 
       {error && (

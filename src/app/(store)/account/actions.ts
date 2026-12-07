@@ -119,8 +119,7 @@ export async function artistSetAmountAction(
 ): Promise<SimpleResult> {
   try {
     await requireOwnBooking(bookingId);
-    const settings = await getPlatformSettings();
-    await artistSetAmount(bookingId, amount, settings.commissionPercent);
+    await artistSetAmount(bookingId, amount);
     revalidatePath("/account");
     return { ok: true };
   } catch (e) {
@@ -140,7 +139,7 @@ export async function artistRecordCashAction(bookingId: string): Promise<SimpleR
   }
 }
 
-/** Artist submits the UTR of what they owe the admin (commission net of the token). */
+/** Artist submits the UTR of what they owe the admin (older bookings with commission). */
 export async function artistCommissionUtrAction(
   bookingId: string,
   utr: string

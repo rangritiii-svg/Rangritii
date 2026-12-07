@@ -140,8 +140,9 @@ export function balanceDue(b: Pick<Booking, "amount" | "tokenAmount" | "tokenSta
 }
 
 /** Net money between admin and artist once the balance is paid.
- *  The admin holds the token (+ the balance if it was paid to Rangritii's UPI);
- *  the artist should end up with amount − commission.
+ *  Rangritii keeps only the token (stored as commissionAmount; older bookings may
+ *  have a % commission). The admin holds the token (+ the balance if it was paid to
+ *  Rangritii's UPI); the artist should end up with amount − commissionAmount.
  *  > 0 → admin pays the artist this much; < 0 → artist owes the admin. */
 export function netToArtist(b: Booking): number | null {
   if (b.amount === null || b.commissionAmount === null) return null;

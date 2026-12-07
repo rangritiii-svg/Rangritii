@@ -192,11 +192,11 @@ export function ArtistBookingPayments({
           {b.settlementStatus === "settled" ? (
             <p className="font-medium text-leaf-700">All settled{b.settlementUtr ? ` (UTR ${b.settlementUtr})` : ""}.</p>
           ) : net > 0 ? (
-            <p>Rangritii will send you <strong>{formatINR(net)}</strong> (your earnings after commission).</p>
+            <p>Rangritii will send you <strong>{formatINR(net)}</strong> (the balance the customer paid to Rangritii).</p>
           ) : (
             <div className="space-y-2">
               <p>
-                You collected the balance, so you owe Rangritii <strong>{formatINR(-net)}</strong> (commission minus the token we hold).
+                You collected the balance, so you owe Rangritii <strong>{formatINR(-net)}</strong> (from an older booking with commission).
               </p>
               {b.settlementStatus === "claimed" ? (
                 <p className="text-ink-500">You sent UTR {b.settlementUtr} — the admin will confirm it.</p>

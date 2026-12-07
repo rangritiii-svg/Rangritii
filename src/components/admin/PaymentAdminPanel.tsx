@@ -139,7 +139,7 @@ export function PaymentAdminPanel({
         )}
         {booking.commissionAmount !== null && (
           <span className={`${chip} bg-cream-200 text-ink-700`}>
-            Commission: {formatINR(booking.commissionAmount)}
+            Rangritii (token): {formatINR(booking.commissionAmount)}
           </span>
         )}
       </div>
@@ -189,7 +189,7 @@ export function PaymentAdminPanel({
               <p className="font-semibold text-ink-900">
                 Payout due to artist:{" "}
                 <span className="text-rani-800">{payout !== null ? formatINR(payout) : "—"}</span>{" "}
-                <span className="text-xs text-ink-500">(total − commission − what the artist collected)</span>
+                <span className="text-xs text-ink-500">(total − token − what the artist collected)</span>
               </p>
               {booking.settlementStatus !== "settled" ? (
                 <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -238,7 +238,7 @@ export function PaymentAdminPanel({
               <p className="font-semibold text-ink-900">
                 Due from artist:{" "}
                 <span className="text-rani-800">{payout !== null ? formatINR(payout) : "—"}</span>{" "}
-                <span className="text-xs text-ink-500">(commission − token you hold)</span>
+                <span className="text-xs text-ink-500">(older booking with commission)</span>
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {booking.settlementStatus === "pending" && (
@@ -256,13 +256,13 @@ export function PaymentAdminPanel({
                       disabled={pending}
                       className="inline-flex items-center gap-1 rounded-full bg-green-600 px-4 py-2 text-xs font-bold text-white hover:bg-green-700 disabled:opacity-50"
                     >
-                      <BadgeCheck className="h-3.5 w-3.5" /> Commission received — settle
+                      <BadgeCheck className="h-3.5 w-3.5" /> Payment received — settle
                     </button>
                   </>
                 )}
                 {booking.settlementStatus === "settled" && (
                   <span className={`${chip} bg-green-100 text-green-800`}>
-                    Commission received ✓ {booking.settlementUtr && `· UTR: ${booking.settlementUtr}`}
+                    Payment received ✓ {booking.settlementUtr && `· UTR: ${booking.settlementUtr}`}
                   </span>
                 )}
               </div>

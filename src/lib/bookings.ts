@@ -217,7 +217,7 @@ export async function createBooking(
       items,
       status: "pending", // goes to the artist straight away; the token is paid after she accepts
       amount: total || null,
-      commissionAmount: total ? Math.round((total * store.settings.commissionPercent) / 100) : null,
+      commissionAmount: total ? token : null, // Rangritii keeps only the token — no commission
       tokenAmount: token,
       tokenStatus: token > 0 ? "unpaid" : "verified",
       tokenUtr: "",
@@ -408,12 +408,12 @@ export async function markRefunded(id: string, utr: string): Promise<void> {
   );
 }
 
-/** Admin: set/revise the total; commission is snapshotted. */
-export async function setBookingAmount(id: string, amount: number, commissionPercent: number): Promise<void> {
+/** Admin: set/revise the total. Rangritii's share is always the token — no commission. */
+export async function setBookingAmount(id: string, amount: number): Promise<void> {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid amount.");
   await adminPatch(
     id,
-    { amount, commissionAmount: Math.round((amount * commissionPercent) / 100) },
+    { amount, commissionAmount: (await getBookingById(id))?.tokenAmount ?? 0 },
     (b) =>
       b.status === "cancelled" || b.status === "declined"
         ? "This booking is closed."
@@ -511,7 +511,7 @@ export async function artistRespond(id: string, accept: boolean, reason: string)
   if (error) throw new Error(error.message);
 }
 
-export async function artistSetAmount(id: string, amount: number, commissionPercent: number): Promise<void> {
+export async function artistSetAmount(id: string, amount: number): Promise<void> {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid amount.");
   if (!isSupabaseConfigured()) {
     const b = demoBooking(id);
@@ -519,7 +519,7 @@ export async function artistSetAmount(id: string, amount: number, commissionPerc
     if (b.paymentStatus !== "unpaid") throw new Error("The total is locked once the customer has paid the balance.");
     if (amount < b.tokenAmount) throw new Error("The total cannot be less than the token already paid.");
     b.amount = amount;
-    b.commissionAmount = Math.round((amount * commissionPercent) / 100);
+    b.commissionAmount = b.tokenAmount; // Rangritii keeps only the token
     return;
   }
   const supabase = await createClient();
@@ -546,7 +546,7 @@ export async function artistRecordCash(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-/** Artist submits the UTR of the commission they owe the admin. */
+/** Artist submits the UTR of what they owe the admin (older bookings with commission). */
 export async function artistSettlementUtr(id: string, utr: string): Promise<void> {
   if (clean(utr).length < 6) throw new Error("Please enter a valid UTR/reference number.");
   if (!isSupabaseConfigured()) {
