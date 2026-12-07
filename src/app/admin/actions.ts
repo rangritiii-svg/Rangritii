@@ -126,10 +126,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
     if (upiId && !/^[\w.-]{2,}@[a-zA-Z]{2,}$/.test(upiId)) {
       throw new Error("Enter the UPI ID in a valid format (e.g. rangritii@upi).");
     }
-    const commissionPercent = Number(formData.get("commissionPercent"));
-    if (!Number.isFinite(commissionPercent) || commissionPercent < 0 || commissionPercent > 50) {
-      throw new Error("Commission must be between 0 and 50%.");
-    }
+    const commissionPercent = 0; // no commission: Rangritii keeps only the booking token
     const tokenAmount = Math.round(Number(formData.get("tokenAmount") ?? 500));
     if (!Number.isFinite(tokenAmount) || tokenAmount < 0 || tokenAmount > 100000) {
       throw new Error("Token amount must be between ₹0 and ₹1,00,000.");
@@ -169,8 +166,7 @@ export async function updateSettingsAction(formData: FormData): Promise<ActionRe
 export async function setAmountAction(id: string, amount: number): Promise<ActionResult> {
   try {
     await requireAdmin();
-    const settings = await getPlatformSettings();
-    await setBookingAmount(id, amount, settings.commissionPercent);
+    await setBookingAmount(id, amount);
     revalidatePath("/admin/bookings");
     return { ok: true };
   } catch (e) {
