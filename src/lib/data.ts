@@ -52,6 +52,7 @@ export function parsePackages(raw: unknown): ArtistPackage[] {
         name: String(o.name ?? "").slice(0, 80),
         price: Math.max(0, Math.round(Number(o.price ?? 0))),
         unit: o.unit === "per_event" ? "per_event" : "per_person",
+        ...(typeof o.style === "string" && o.style ? { style: o.style.slice(0, 40) } : {}),
       } as ArtistPackage;
     })
     .filter((p) => p.id && p.name && p.price > 0);
