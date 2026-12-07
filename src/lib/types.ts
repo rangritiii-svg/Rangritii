@@ -37,6 +37,8 @@ export type ArtistPackage = {
   name: string; // e.g. "Bridal full hands", "Guest — both palms"
   price: number; // ₹ per unit
   unit: "per_person" | "per_event";
+  /** Set when this is the price for one of the artist's styles (a style slug). */
+  style?: string;
 };
 
 /** One chosen line on a booking (a snapshot — later price edits don't change it). */
