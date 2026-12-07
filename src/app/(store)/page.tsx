@@ -124,7 +124,7 @@ export default async function HomePage() {
           </h2>
           <p className="mt-3 max-w-md text-[16px] text-rani-100">
             Listing is free. Customers pay a token as soon as you accept, so every confirmed booking is serious.
-            Rangritii keeps a {settings.commissionPercent}% commission only on completed bookings.
+            Rangritii keeps only the ₹{settings.tokenAmount} booking token — no commission on your work.
           </p>
           <Link
             href="/join"
