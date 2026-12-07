@@ -29,7 +29,7 @@ export function parsePackagesField(raw: string): ArtistPackage[] {
   }
   if (!Array.isArray(list)) return [];
   const out: ArtistPackage[] = [];
-  for (const item of list.slice(0, 12)) {
+  for (const item of list.slice(0, 24)) {
     const o = (item ?? {}) as Record<string, unknown>;
     const name = String(o.name ?? "").trim().slice(0, 80);
     const price = Math.round(Number(o.price ?? 0));
@@ -39,7 +39,8 @@ export function parsePackagesField(raw: string): ArtistPackage[] {
       throw new Error(`Enter a price between ₹50 and ₹5,00,000 for "${name}".`);
     }
     const id = String(o.id ?? "").replace(/[^\w-]/g, "").slice(0, 40) || `p-${Math.random().toString(36).slice(2, 10)}`;
-    out.push({ id, name, price, unit: o.unit === "per_event" ? "per_event" : "per_person" });
+    const style = String(o.style ?? "").replace(/[^\w-]/g, "").slice(0, 40);
+    out.push({ id, name, price, unit: o.unit === "per_event" ? "per_event" : "per_person", ...(style ? { style } : {}) });
   }
   return out;
 }
@@ -61,7 +62,7 @@ export function parseArtistSelfFields(formData: FormData): ArtistSelfFields {
     throw new Error("Experience should be between 0 and 60 years.");
   }
 
-  const packages = parsePackagesField(String(formData.get("packages") ?? "[]"));
+  let packages = parsePackagesField(String(formData.get("packages") ?? "[]"));
   let priceMin = Number(formData.get("priceMin") ?? 0);
   let priceMax = Number(formData.get("priceMax") ?? 0);
   if (packages.length > 0) {
@@ -81,6 +82,16 @@ export function parseArtistSelfFields(formData: FormData): ArtistSelfFields {
     .map((s) => String(s).trim())
     .filter(Boolean);
   if (styles.length === 0) throw new Error("Please choose at least one style.");
+  // Every style the artist offers needs its own price; prices for styles she no
+  // longer offers are dropped.
+  packages = packages.filter((p) => !p.style || styles.includes(p.style));
+  if (styles.some((s) => !packages.some((p) => p.style === s))) {
+    throw new Error("Add a price for every style you offer.");
+  }
+  if (packages.length > 0) {
+    priceMin = Math.min(...packages.map((p) => p.price));
+    priceMax = Math.max(...packages.map((p) => p.price));
+  }
 
   const parseImages = (field: string) =>
     String(formData.get(field) ?? "")

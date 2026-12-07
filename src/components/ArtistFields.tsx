@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { Artist, Style } from "@/lib/types";
 import { ImageListInput } from "./ImageListInput";
 import { PackagesEditor } from "./PackagesEditor";
@@ -16,6 +17,11 @@ export function ArtistFields({
   styles: Style[];
   artist?: Artist | null;
 }) {
+  // The chosen styles drive the price list: every style needs its own price.
+  const [chosen, setChosen] = useState<string[]>(artist?.styles ?? []);
+  const toggle = (slug: string) =>
+    setChosen((c) => (c.includes(slug) ? c.filter((s) => s !== slug) : [...c, slug]));
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -53,8 +59,6 @@ export function ArtistFields({
       {/* price range on cards is derived from the packages */}
       <input type="hidden" name="priceMin" value={artist?.priceMin ?? 0} />
       <input type="hidden" name="priceMax" value={artist?.priceMax ?? 0} />
-      <PackagesEditor initial={artist?.packages ?? []} />
-
       <div>
         <p className={label}>Styles you offer * (select all that apply)</p>
         <div className="flex flex-wrap gap-3">
@@ -67,7 +71,8 @@ export function ArtistFields({
                 type="checkbox"
                 name="styles"
                 value={s.slug}
-                defaultChecked={artist?.styles.includes(s.slug)}
+                checked={chosen.includes(s.slug)}
+                onChange={() => toggle(s.slug)}
                 className="h-4 w-4 accent-rani-700"
               />
               {s.name}
@@ -75,6 +80,11 @@ export function ArtistFields({
           ))}
         </div>
       </div>
+
+      <PackagesEditor
+        initial={artist?.packages ?? []}
+        styles={styles.filter((s) => chosen.includes(s.slug)).map((s) => ({ slug: s.slug, name: s.name }))}
+      />
 
       <div>
         <label className={label} htmlFor="af-bio">About / bio</label>
