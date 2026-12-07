@@ -85,7 +85,7 @@ export default async function JoinPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-ink-500">
             Create a free profile on Rangritii, show off your best designs, and get
-            bookings from your city. Listing is free; Rangritii takes a small commission only on completed bookings.
+            bookings from your city. Listing is free, and there is no commission: Rangritii keeps only the booking token the customer pays.
           </p>
         </div>
       </section>
