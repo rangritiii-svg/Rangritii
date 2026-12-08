@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { ArtistCard } from "@/components/ArtistCard";
+import { BulkBookingCard } from "@/components/BulkBookingCard";
 import { getArtists, getCities, getStyles, type ArtistQuery } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -139,6 +140,8 @@ export default async function ArtistsPage({
           ))}
         </div>
       )}
+
+      <BulkBookingCard className="mt-10" />
     </div>
   );
 }
