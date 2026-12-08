@@ -15,6 +15,7 @@ import {
 import { ArtistBookingPayments } from "@/components/ArtistBookingPayments";
 import { ArtistSelfEditor } from "@/components/ArtistSelfEditor";
 import { AuthTabs } from "@/components/AuthTabs";
+import { BulkBookingCard } from "@/components/BulkBookingCard";
 import { PanicButton, type PanicBooking } from "@/components/PanicButton";
 import { ReviewForm } from "@/components/ReviewForm";
 import { getMyReviewedBookingIds } from "@/lib/reviews";
@@ -367,6 +368,7 @@ export default async function AccountPage() {
           <CalendarDays className="h-5 w-5 text-rani-700" /> My Bookings
         </h2>
         <BookingList bookings={myBookings} artistContacts={artistContacts} reviewed={reviewed.asCustomer} />
+        <BulkBookingCard className="mt-6" />
       </section>
 
       {!artist && (
