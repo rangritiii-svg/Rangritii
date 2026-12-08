@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { BadgeCheck, Check, Clock, X } from "lucide-react";
 import {
   artistCommissionUtrAction,
+  artistMarkCompleteAction,
   artistRecordCashAction,
   artistRespondAction,
   artistSetAmountAction,
@@ -56,6 +57,10 @@ export function ArtistBookingPayments({
   const balance = balanceDue(b);
   const net = netToArtist(b);
   const open = b.status === "confirmed" || b.status === "completed";
+  // Event dates are YYYY-MM-DD; compare against today in India.
+  const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const eventDay = b.eventDate.slice(0, 10);
+  const canComplete = b.status === "confirmed" && eventDay !== "" && eventDay <= todayIST;
 
   return (
     <div className="mt-4 space-y-3 border-t border-cream-200 pt-4">
@@ -128,6 +133,28 @@ export function ArtistBookingPayments({
           <Clock className="mt-0.5 h-4 w-4 shrink-0" />
           You accepted. Waiting for the customer&apos;s token — contact details unlock once Rangritii receives it.
         </p>
+      )}
+
+      {/* mark the job done */}
+      {b.status === "confirmed" && (
+        canComplete ? (
+          <button
+            onClick={() => {
+              if (window.confirm("Mark this booking as complete? The customer will then be able to review you.")) {
+                run(() => artistMarkCompleteAction(b.id));
+              }
+            }}
+            disabled={pending}
+            className={`${btn} inline-flex w-full items-center justify-center gap-1.5 bg-leaf-700 text-white`}
+          >
+            <BadgeCheck className="h-4 w-4" /> Mark booking complete
+          </button>
+        ) : (
+          <p className="flex items-start gap-2 text-sm text-ink-500">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+            You can mark this booking complete on the event day, after the mehandi is done.
+          </p>
+        )
       )}
 
       {/* revise total */}

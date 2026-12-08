@@ -11,6 +11,12 @@ import {
   artistSettlementUtr,
   getBookingsForArtist,
 } from "@/lib/bookings";
+import {
+  artistMarkComplete,
+  raisePanicAlert,
+  submitArtistReview,
+  submitCustomerReview,
+} from "@/lib/reviews";
 
 export type AuthResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -148,6 +154,69 @@ export async function artistCommissionUtrAction(
     await requireOwnBooking(bookingId);
     await artistSettlementUtr(bookingId, utr);
     revalidatePath("/account");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Artist: the mehandi is done — mark the confirmed booking complete. */
+export async function artistMarkCompleteAction(bookingId: string): Promise<SimpleResult> {
+  try {
+    await requireOwnBooking(bookingId);
+    await artistMarkComplete(bookingId);
+    revalidatePath("/account");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Artist rates the customer after a completed booking (seen by Rangritii admin only). */
+export async function artistReviewAction(
+  bookingId: string,
+  rating: number,
+  comment: string
+): Promise<SimpleResult> {
+  try {
+    await requireOwnBooking(bookingId);
+    await submitArtistReview(bookingId, rating, comment);
+    revalidatePath("/account");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Customer rates the artist after a completed booking (shown on her public profile). */
+export async function customerReviewAction(
+  bookingId: string,
+  rating: number,
+  comment: string
+): Promise<SimpleResult> {
+  try {
+    // The database checks that this booking belongs to the logged-in customer.
+    await submitCustomerReview(bookingId, rating, comment);
+    revalidatePath("/account");
+    revalidatePath("/artist/[slug]", "page");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Artist presses the panic button — alerts the Rangritii admin with her location. */
+export async function artistPanicAction(
+  bookingId: string | null,
+  lat: number | null,
+  lng: number | null,
+  accuracy: number | null
+): Promise<SimpleResult> {
+  try {
+    // No extra checks here on purpose: an alert must never be blocked.
+    // The database only links the booking if it is hers.
+    await raisePanicAlert(bookingId, lat, lng, accuracy);
+    revalidatePath("/admin");
     return { ok: true };
   } catch (e) {
     return fail(e);
