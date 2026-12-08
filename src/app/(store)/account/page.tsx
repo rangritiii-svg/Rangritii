@@ -15,6 +15,9 @@ import {
 import { ArtistBookingPayments } from "@/components/ArtistBookingPayments";
 import { ArtistSelfEditor } from "@/components/ArtistSelfEditor";
 import { AuthTabs } from "@/components/AuthTabs";
+import { PanicButton, type PanicBooking } from "@/components/PanicButton";
+import { ReviewForm } from "@/components/ReviewForm";
+import { getMyReviewedBookingIds } from "@/lib/reviews";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getArtistByUserId, getPlatformSettings, getStyles } from "@/lib/data";
 import { formatDate, formatEventDate, formatINR } from "@/lib/format";
@@ -103,11 +106,13 @@ function BookingList({
   forArtist,
   settings,
   artistContacts,
+  reviewed,
 }: {
   bookings: Booking[];
   forArtist?: boolean;
   settings?: PlatformSettings;
   artistContacts?: Map<string, string>;
+  reviewed?: Set<string>;
 }) {
   if (forArtist) bookings = bookings.filter((b) => b.sentToArtistAt);
   if (bookings.length === 0) {
@@ -198,6 +203,17 @@ function BookingList({
               responseHours={settings?.responseHours ?? 24}
             />
           )}
+
+          {b.status === "completed" &&
+            (reviewed?.has(b.id) ? (
+              <p className="mt-3 text-sm font-medium text-leaf-700">★ You reviewed this booking.</p>
+            ) : (
+              <ReviewForm
+                bookingId={b.id}
+                role={forArtist ? "artist" : "customer"}
+                aboutName={forArtist ? b.customerName : b.artistName}
+              />
+            ))}
         </li>
       ))}
     </ul>
@@ -265,6 +281,21 @@ export default async function AccountPage() {
 
   // Contacts only come back for bookings the artist has already accepted.
   const artistContacts = await getMyBookingContacts(user.id);
+  const reviewed = await getMyReviewedBookingIds();
+
+  // Bookings the panic button can point at: accepted ones from yesterday onwards.
+  const todayIST = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const yesterdayIST = new Date(Date.now() - 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const panicBookings: PanicBooking[] = artistBookings
+    .filter((b) => (b.status === "confirmed" || b.status === "completed") && b.eventDate.slice(0, 10) >= yesterdayIST)
+    .sort((a, b) => a.eventDate.localeCompare(b.eventDate))
+    .slice(0, 10)
+    .map((b) => ({
+      id: b.id,
+      label: `${b.customerName} — ${formatEventDate(b.eventDate)}${b.city ? `, ${b.city}` : ""}`,
+      address: [b.address, b.city].filter(Boolean).join(", "),
+      isToday: b.eventDate.slice(0, 10) === todayIST,
+    }));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
@@ -298,6 +329,13 @@ export default async function AccountPage() {
           <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-ink-900">
             <Palette className="h-5 w-5 text-rani-700" /> My Artist Profile
           </h2>
+          <div className="mt-4">
+            <PanicButton
+              artistName={artist.name}
+              bookings={panicBookings}
+              adminWhatsapp={settings.contactWhatsapp || settings.contactPhone || ""}
+            />
+          </div>
           {artist.isApproved ? (
             <p className="mt-3 flex items-center gap-2 rounded-2xl border border-green-200 bg-green-50 px-5 py-3.5 text-sm font-medium text-green-800">
               <BadgeCheck className="h-4.5 w-4.5" />
@@ -319,7 +357,7 @@ export default async function AccountPage() {
           <h3 className="mt-8 font-display text-xl font-semibold text-ink-900">
             Booking Requests Received ({artistBookings.length})
           </h3>
-          <BookingList bookings={artistBookings} forArtist settings={settings} />
+          <BookingList bookings={artistBookings} forArtist settings={settings} reviewed={reviewed.asArtist} />
         </section>
       )}
 
@@ -328,7 +366,7 @@ export default async function AccountPage() {
         <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-ink-900">
           <CalendarDays className="h-5 w-5 text-rani-700" /> My Bookings
         </h2>
-        <BookingList bookings={myBookings} artistContacts={artistContacts} />
+        <BookingList bookings={myBookings} artistContacts={artistContacts} reviewed={reviewed.asCustomer} />
       </section>
 
       {!artist && (
