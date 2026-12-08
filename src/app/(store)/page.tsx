@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArtistCard } from "@/components/ArtistCard";
 import { BookingSteps } from "@/components/BookingSteps";
+import { BulkBookingCard } from "@/components/BulkBookingCard";
 import { getArtists, getPlatformSettings, getStyles } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,11 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* ── Bulk booking ── */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:pt-16">
+        <BulkBookingCard />
+      </div>
 
       {/* ── How booking works ── */}
       <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-12 sm:px-6 lg:pt-20">
