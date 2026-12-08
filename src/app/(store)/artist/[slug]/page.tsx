@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Lock, MapPin } from "lucide-react";
+import { BadgeCheck, Lock, MapPin, Star } from "lucide-react";
 import { ArtistCard, startingPrice } from "@/components/ArtistCard";
 import { BookingSteps } from "@/components/BookingSteps";
 import { SaveArtistButton } from "@/components/SaveArtistButton";
 import { getArtistBySlug, getArtists, getPlatformSettings, getStyles } from "@/lib/data";
-import { formatINR, priceRange } from "@/lib/format";
+import { formatDate, formatINR, priceRange } from "@/lib/format";
+import { averageRating, getArtistReviews } from "@/lib/reviews";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +28,13 @@ export default async function ArtistProfilePage({ params }: { params: Promise<Pa
   const artist = await getArtistBySlug(slug);
   if (!artist) notFound();
 
-  const [styles, cityArtists, settings] = await Promise.all([
+  const [styles, cityArtists, settings, reviews] = await Promise.all([
     getStyles(),
     getArtists({ city: artist.city, limit: 5 }),
     getPlatformSettings(),
+    getArtistReviews(artist.id),
   ]);
+  const avg = averageRating(reviews);
   const artistStyles = artist.styles
     .map((s) => styles.find((st) => st.slug === s))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
@@ -101,6 +104,12 @@ export default async function ArtistProfilePage({ params }: { params: Promise<Pa
             <span className="inline-flex items-center gap-1 font-medium text-leaf-700">
               <BadgeCheck className="h-4 w-4" /> Verified by Rangritii
             </span>
+            {avg !== null && (
+              <a href="#reviews" className="inline-flex items-center gap-1 font-medium text-ink-900">
+                <Star className="h-4 w-4 fill-marigold-400 text-marigold-500" /> {avg.toFixed(1)}
+                <span className="font-normal text-ink-500">({reviews.length})</span>
+              </a>
+            )}
             {artist.experienceYears > 0 && <span>{artist.experienceYears}+ years of work</span>}
             <span>Comes to your home</span>
           </p>
@@ -150,6 +159,50 @@ export default async function ArtistProfilePage({ params }: { params: Promise<Pa
               <p className="mt-2 max-w-prose text-[16px] leading-relaxed text-ink-700">{artist.bio}</p>
             </section>
           )}
+
+          <section id="reviews" className="mt-7 scroll-mt-20">
+            <h2 className="font-display text-[22px] text-ink-900">
+              Reviews{reviews.length > 0 ? ` (${reviews.length})` : ""}
+            </h2>
+            {reviews.length === 0 ? (
+              <p className="mt-2 text-[15px] text-ink-500">
+                No reviews yet. Customers can review after their booking is complete.
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 flex items-center gap-2 text-[15px] text-ink-700">
+                  <span className="flex">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Star
+                        key={n}
+                        className={`h-5 w-5 ${avg !== null && n <= Math.round(avg) ? "fill-marigold-400 text-marigold-500" : "text-ink-300"}`}
+                      />
+                    ))}
+                  </span>
+                  <strong>{avg?.toFixed(1)}</strong> out of 5
+                </p>
+                <ul className="mt-3 space-y-3">
+                  {reviews.slice(0, 10).map((r) => (
+                    <li key={r.id} className="rounded-2xl border border-cream-300 bg-white p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="flex">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Star
+                              key={n}
+                              className={`h-4 w-4 ${n <= r.rating ? "fill-marigold-400 text-marigold-500" : "text-ink-300"}`}
+                            />
+                          ))}
+                        </span>
+                        <span className="text-xs text-ink-500">{formatDate(r.createdAt)}</span>
+                      </div>
+                      {r.comment && <p className="mt-2 text-[15px] leading-relaxed text-ink-700">{r.comment}</p>}
+                      <p className="mt-1 text-sm font-medium text-ink-500">— {r.authorName || "Customer"}, verified booking</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
 
           <p className="mt-6 flex items-start gap-2 text-sm text-ink-500">
             <Lock className="mt-0.5 h-4 w-4 shrink-0" />
