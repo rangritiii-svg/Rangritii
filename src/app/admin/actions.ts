@@ -24,6 +24,7 @@ import {
   setBookingAmount,
   updateBookingStatus,
 } from "@/lib/bookings";
+import { resolvePanicAlert } from "@/lib/reviews";
 import type { ArtistInput, BookingStatus } from "@/lib/types";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -228,6 +229,15 @@ export async function markRefundedAction(id: string, utr: string): Promise<Actio
   } catch (e) {
     return fail(e);
   }
+}
+
+/** Form action for the dashboard's panic alerts ("Mark safe / resolved"). */
+export async function resolvePanicAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await resolvePanicAlert(id);
+  revalidatePath("/admin");
 }
 
 function parseStyle(formData: FormData) {
