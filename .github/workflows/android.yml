@@ -18,6 +18,10 @@ on:
       - "public/icons/**"
       - ".github/workflows/android.yml"
 
+# Needed to publish the APK to the "android-latest" release (the website's download link).
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -80,3 +84,22 @@ jobs:
             mobile/android/app/build/outputs/apk/debug/*.apk
             mobile/android/app/build/outputs/apk/release/*.apk
             mobile/android/app/build/outputs/bundle/release/*.aab
+
+      # The website's "Download Android App" button points here:
+      # https://github.com/rangritiii-svg/Rangritii/releases/download/android-latest/Rangritii.apk
+      - name: Prepare APK for the website download link
+        if: github.ref == 'refs/heads/main'
+        run: cp "$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)" "$RUNNER_TEMP/Rangritii.apk"
+
+      - name: Publish APK to the website download link
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Rangritii Android app (latest)
+          body: |
+            Latest Rangritii Android app, version 1.0.${{ github.run_number }}.
+            Download Rangritii.apk on your Android phone, open it and tap Install.
+            The app always shows the live website, so most updates arrive without a new APK.
+          make_latest: true
+          files: ${{ runner.temp }}/Rangritii.apk
