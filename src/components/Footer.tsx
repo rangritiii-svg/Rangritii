@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Instagram, Facebook, Mail, MapPin, Phone } from "lucide-react";
+import { Instagram, Facebook, Mail, MapPin, Phone, Smartphone } from "lucide-react";
+import { ANDROID_APK_URL } from "@/lib/app-download";
 import { SITE } from "@/lib/config";
 import { getPlatformSettings } from "@/lib/data";
 
@@ -52,6 +53,13 @@ export async function Footer() {
               <Facebook className="h-4 w-4" />
             </a>
           </div>
+          <a
+            href={ANDROID_APK_URL}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-rani-800 transition hover:bg-cream-100"
+          >
+            <Smartphone className="h-4 w-4" /> Download Android App
+          </a>
+          <p className="mt-2 text-xs text-cream-200/70">Free · for Android phones</p>
         </div>
 
         <div>
