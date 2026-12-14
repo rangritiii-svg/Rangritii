@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, Share, X } from "lucide-react";
 import { ANDROID_APK_URL } from "@/lib/app-download";
+
+/** Login, sign-up and other form pages: the card would cover the form on a phone
+ *  (it hid the email/password fields on /join and /account), so it stays off there. */
+const FORM_PAGES = /^\/(join|account|book|pay|auth|login|admin)(\/|$)/;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -12,6 +17,7 @@ interface BeforeInstallPromptEvent extends Event {
 /** "Get the app" card. Android phones get the Rangritii app (APK download), iPhones get
  *  "Add to Home Screen" steps, other browsers that support it get the web-app install. */
 export function InstallAppPrompt() {
+  const pathname = usePathname() ?? "/";
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
   const [isAndroid, setIsAndroid] = useState(false);
@@ -62,7 +68,7 @@ export function InstallAppPrompt() {
     localStorage.setItem("rangritii_pwa_dismissed", String(Date.now()));
   }
 
-  if (isStandalone || dismissed) return null;
+  if (isStandalone || dismissed || FORM_PAGES.test(pathname)) return null;
   if (!isAndroid && !isIOS && !deferredPrompt) return null;
 
   return (
